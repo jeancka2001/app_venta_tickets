@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { logOutOutline, personCircleOutline, lockClosedOutline, chevronForwardOutline } from 'ionicons/icons';
 import { useNavigate } from 'react-router-dom';
 import { obtenerStaffData, logoutStaff } from '../utils/staffAuth';
+import { bajaPushStaff } from '../utils/pushStaff';
 import { eliminarCredencialesBiometricas } from '../utils/biometricAuth';
 import marcaTickets from '../images/MARCA_TICKETS.png';
 import { BotonMenu } from '../components/MenuPaginas';
@@ -19,6 +20,7 @@ const Perfil: React.FC = () => {
   const inicial = (staff?.name ?? staff?.username ?? '?').charAt(0);
 
   const cerrarSesion = () => {
+    bajaPushStaff(); // antes de salir: la baja usa la sesión actual
     logoutStaff({ renovable: false });
     /* Cerrar sesión también borra la huella guardada en este dispositivo --
        así el siguiente login siempre pide credenciales, no queda la puerta

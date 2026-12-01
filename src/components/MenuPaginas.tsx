@@ -11,6 +11,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { obtenerStaffData } from '../utils/staffAuth';
 import { actualizarMisPaginas, EVENTO_PAGINAS, paginasVisibles, type PaginaApp } from '../utils/permisosPaginas';
 import { consultarChatsPendientes, iniciarSondeoChats, usePendientesChats } from '../utils/chatsPendientes';
+import { EVENTO_ABRIR_CHATS, hayChatPorAbrir, iniciarPushStaff } from '../utils/pushStaff';
 import marcaTickets from '../images/MARCA_TICKETS.png';
 import './MenuPaginas.css';
 
@@ -80,6 +81,15 @@ const MenuPaginas: React.FC = () => {
   // Contador de chats por atender (sondeo compartido con el botón de las 3 rayitas)
   useEffect(() => iniciarSondeoChats(), []);
   useEffect(() => { consultarChatsPendientes(); }, [staff?.id, paginas]);
+
+  // Notificaciones del teléfono cuando un cliente escribe (solo con la página Chats); al tocarlas se abre Chats
+  useEffect(() => { iniciarPushStaff(); }, [staff?.id, paginas]);
+  useEffect(() => {
+    const abrir = () => { if (hayChatPorAbrir()) navigate('/chats'); };
+    window.addEventListener(EVENTO_ABRIR_CHATS, abrir);
+    abrir();
+    return () => window.removeEventListener(EVENTO_ABRIR_CHATS, abrir);
+  }, [navigate]);
 
   const ir = async (ruta: string) => {
     await cerrarMenu();
