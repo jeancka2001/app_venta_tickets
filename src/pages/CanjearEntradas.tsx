@@ -17,6 +17,7 @@ import { escanearBoletoFisico } from '../utils/barcodeScanner';
 import {
   consultarBoletoCanje, canjearEntrada, descanjearEntrada, estaCanjeado, type BoletoCanje,
 } from '../utils/canjeBoletos';
+import { eventoDeMiTicketera } from '../utils/plataformaApp';
 import { obtenerStaffData } from '../utils/staffAuth';
 import marcaTickets from '../images/MARCA_TICKETS.png';
 import './EscanearBoleto.css';
@@ -194,6 +195,17 @@ const CanjearEntradas: React.FC = () => {
     if (!r.ok) {
       codigosVistos.current.delete(k);
       mostrarAviso({ tipo: 'rojo', titulo: 'Entrada no válida', mensaje: `${r.mensaje} (${codigo})` });
+      return false;
+    }
+
+    // Entrada de un evento de la otra ticketera (Tickets / Mushuc): no se canjea con este usuario
+    if (!(await eventoDeMiTicketera(r.boleto.codigoEvento))) {
+      codigosVistos.current.delete(k);
+      mostrarAviso({
+        tipo: 'rojo',
+        titulo: 'Entrada de otra ticketera',
+        mensaje: `El código ${codigo} es de un evento de otra ticketera${r.boleto.concierto ? ` (${r.boleto.concierto})` : ''}: no se puede canjear con este usuario.`,
+      });
       return false;
     }
 
