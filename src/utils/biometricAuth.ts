@@ -129,9 +129,27 @@ export const eliminarCredencialesBiometricas = async (): Promise<void> => {
   }
 };
 
-/* Dispara el prompt nativo de huella y, si el usuario se autentica,
-   devuelve las credenciales guardadas. null si cancela, falla o no hay nada guardado. */
-export const obtenerCredencialesBiometricas = async (): Promise<{ usuario: string; contrasena: string } | null> => {
+export type ResultadoHuella =
+  | { ok: true; usuario: string; contrasena: string }
+  | { ok: false; codigo: string; mensaje: string };
+
+/* El usuario cerro el cuadro a proposito ("Usar usuario y contraseña", atras): no se vuelve a abrir solo. */
+const CODIGOS_CANCELADO_POR_USUARIO = new Set(['16', '17']);
+export const huellaCanceladaPorUsuario = (r: ResultadoHuella): boolean =>
+  !r.ok && CODIGOS_CANCELADO_POR_USUARIO.has(r.codigo);
+
+/* Sensor bloqueado por intentos fallidos (el del sistema, no el de un solo dedo mal leido). */
+export const huellaBloqueada = (r: ResultadoHuella): boolean =>
+  !r.ok && (r.codigo === '2' || r.codigo === '4');
+
+/* El plugin (AuthActivity.java) cierra el cuadro de huella al PRIMER dedo que no reconoce: en
+   getSecureCredentials no se le puede pasar maxAttempts y queda en 1. Responde codigo 4 con este texto
+   (el bloqueo real del sistema tambien es 4, pero con el texto de Android). Se vuelve a abrir el cuadro
+   para que un dedo mal puesto no deje la app "sin hacer nada". */
+const TEXTO_UN_INTENTO_FALLIDO = 'Too many failed attempts';
+const REAPERTURAS_POR_DEDO_FALLIDO = 2;
+
+const pedirUnaVez = async (): Promise<ResultadoHuella> => {
   try {
     const creds = await NativeBiometric.getSecureCredentials({
       server: SERVER,
@@ -140,9 +158,25 @@ export const obtenerCredencialesBiometricas = async (): Promise<{ usuario: strin
       subtitle: 'Usa tu huella para continuar',
       negativeButtonText: 'Usar usuario y contraseña',
     });
-    return { usuario: creds.username, contrasena: creds.password };
+    return { ok: true, usuario: creds.username, contrasena: creds.password };
   } catch (e) {
-    console.warn('[biometria] getSecureCredentials falló/cancelado', e);
-    return null;
+    const err = e as { code?: string | number; message?: string };
+    console.warn('[biometria] getSecureCredentials falló/cancelado', err?.code, err?.message);
+    return { ok: false, codigo: String(err?.code ?? ''), mensaje: String(err?.message ?? '') };
   }
+};
+
+/* Dispara el cuadro nativo de huella y, si el usuario se autentica, devuelve las credenciales guardadas. */
+export const pedirCredencialesBiometricas = async (): Promise<ResultadoHuella> => {
+  let r = await pedirUnaVez();
+  for (let i = 0; i < REAPERTURAS_POR_DEDO_FALLIDO && !r.ok && r.codigo === '4' && r.mensaje === TEXTO_UN_INTENTO_FALLIDO; i++) {
+    r = await pedirUnaVez();
+  }
+  return r;
+};
+
+/* Igual, solo las credenciales: null si cancela, falla o no hay nada guardado. */
+export const obtenerCredencialesBiometricas = async (): Promise<{ usuario: string; contrasena: string } | null> => {
+  const r = await pedirCredencialesBiometricas();
+  return r.ok ? { usuario: r.usuario, contrasena: r.contrasena } : null;
 };
