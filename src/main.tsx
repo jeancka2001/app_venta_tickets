@@ -2,9 +2,12 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { instalarCabecerasPlataforma } from './utils/plataformaApp';
+import { instalarMarcaDocumento } from './utils/marcaApp';
 
 // Tickets Ecuador / Mushuc Ticket: cada llamada al backend lleva la ticketera del usuario (ver utils/plataformaApp.ts)
 instalarCabecerasPlataforma();
+// ...y la app toma el logo y los colores de esa ticketera (ver utils/marcaApp.ts)
+instalarMarcaDocumento();
 
 /* Diagnóstico temporal: sin esto, un error sin capturar durante el render
    (React 18 desmonta todo el árbol) deja la pantalla completamente en

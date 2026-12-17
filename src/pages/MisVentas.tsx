@@ -9,7 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from '../utils/msLoginAuth';
 import { obtenerStaffData } from '../utils/staffAuth';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import './MisVentas.css';
 
@@ -132,7 +132,7 @@ const MisVentas: React.FC = () => {
         <IonToolbar className="misventas-toolbar">
           <BotonMenu />
           <IonButtons slot="start">
-            <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+            <LogoMarca className="toolbar-logo" />
           </IonButtons>
           <IonTitle size="small">Mis ventas</IonTitle>
         </IonToolbar>

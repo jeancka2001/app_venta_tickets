@@ -52,6 +52,9 @@ import '@ionic/react/css/palettes/dark.system.css';
 /* Theme variables */
 import './theme/variables.css';
 
+/* Logo y colores de Mushuc Ticket para sus usuarios (ver utils/marcaApp.ts) */
+import './theme/marca.css';
+
 setupIonicReact();
 
 /* Igual que en app_tickets: Localidad y Pago se navegan como rutas de

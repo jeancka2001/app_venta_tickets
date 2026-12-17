@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import { escanearBoletoFisico } from '../utils/barcodeScanner';
 import { obtenerInfoBoleto, type ResultadoInfoBoleto, type InfoBoletoAsiento } from '../utils/infoBoleto';
 import { METODOS_CONFIGURABLES } from '../utils/metodosPago';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import './EscanearBoleto.css';
 
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -279,7 +279,7 @@ const EscanearBoleto: React.FC = () => {
           <IonButtons slot="start">
             <IonBackButton defaultHref="/dashboard/buscar" text="" />
           </IonButtons>
-          <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+          <LogoMarca className="toolbar-logo" />
           <IonTitle size="small">Escanear boleto</IonTitle>
         </IonToolbar>
       </IonHeader>

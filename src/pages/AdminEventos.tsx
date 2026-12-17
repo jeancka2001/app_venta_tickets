@@ -10,7 +10,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { listarEventosAdmin, SesionExpiradaError, type EventoAdmin } from '../utils/adminEventos';
 import { logoutStaff } from '../utils/staffAuth';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import './AdminEventos.css';
 
@@ -67,7 +67,7 @@ const AdminEventos: React.FC = () => {
         <IonToolbar className="admin-toolbar">
           <BotonMenu />
           <IonButtons slot="start">
-            <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+            <LogoMarca className="toolbar-logo" />
           </IonButtons>
           <IonTitle size="small">Admin · Eventos</IonTitle>
           <IonButtons slot="end">

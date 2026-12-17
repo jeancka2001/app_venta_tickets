@@ -19,7 +19,7 @@ import {
 } from '../utils/canjeBoletos';
 import { eventoDeMiTicketera } from '../utils/plataformaApp';
 import { obtenerStaffData } from '../utils/staffAuth';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import './EscanearBoleto.css';
 import './CanjearEntradas.css';
 
@@ -382,7 +382,7 @@ const CanjearEntradas: React.FC = () => {
           <IonButtons slot="start">
             <IonBackButton defaultHref="/dashboard/buscar" text="" />
           </IonButtons>
-          <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+          <LogoMarca className="toolbar-logo" />
           <IonTitle size="small">{esDescanje ? 'Descanjear entradas' : 'Canjear entradas'}</IonTitle>
           {items.length > 0 && (
             <IonButtons slot="end">

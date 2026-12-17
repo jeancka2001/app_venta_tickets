@@ -1,0 +1,15 @@
+/* Colores de Mushuc Ticket cuando entra un usuario de Mushuc (clase en <body>, ver utils/marcaApp.ts).
+   Solo las barras de arriba y la pantalla de bloqueo: el resto de la app es igual para las dos ticketeras.
+   Todas las barras de color de la app llevan una clase "<pantalla>-toolbar". */
+body.marca-mushuc ion-toolbar[class*="-toolbar"] {
+  --background: #391f6f;
+}
+
+body.marca-mushuc ion-toolbar.admin-toolbar,
+body.marca-mushuc ion-toolbar.menu-toolbar {
+  --background: #2a1652;
+}
+
+body.marca-mushuc .lock-screen {
+  background: linear-gradient(160deg, #2a1652 0%, #391f6f 50%, #6e2ce0 100%);
+}

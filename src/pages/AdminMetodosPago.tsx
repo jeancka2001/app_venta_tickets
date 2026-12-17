@@ -8,7 +8,7 @@ import {
   listarMetodosPagoAdmin, toggleMetodoPagoActivo,
   METODOS_CONFIGURABLES, type MetodoPagoActivo,
 } from '../utils/metodosPago';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import './AdminMetodosPago.css';
 
 /* Vista de solo-consulta/activación para el admin -- credenciales y
@@ -52,7 +52,7 @@ const AdminMetodosPago: React.FC = () => {
           <IonButtons slot="start">
             <IonBackButton defaultHref="/dashboard/admin" text="" />
           </IonButtons>
-          <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+          <LogoMarca className="toolbar-logo" />
           <IonTitle size="small">Métodos de Pago</IonTitle>
         </IonToolbar>
       </IonHeader>

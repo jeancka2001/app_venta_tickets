@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { IonButton, IonIcon, IonSpinner, IonToast } from '@ionic/react';
 import { fingerPrintOutline, lockClosedOutline } from 'ionicons/icons';
 import { useLocation, useNavigate } from 'react-router-dom';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from './LogoMarca';
 import { obtenerCredencialesBiometricas } from '../utils/biometricAuth';
 import { loginStaff, obtenerStaffData, puedeVender } from '../utils/staffAuth';
 import { cerrarSesionLocal } from '../utils/bloqueoSesion';
@@ -90,7 +90,7 @@ const LockScreen: React.FC = () => {
 
   return (
     <div className="lock-screen">
-      <img src={marcaTickets} alt="T-ickets" className="lock-logo" />
+      <LogoMarca className="lock-logo" />
       <div className="lock-card">
         <IonIcon icon={lockClosedOutline} className="lock-icon" />
         <h2 className="lock-title">{renovando ? 'Tu sesión venció' : 'Sesión bloqueada'}</h2>

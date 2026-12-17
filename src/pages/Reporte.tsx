@@ -12,7 +12,7 @@ import { obtenerReporteVentas, UsuarioAgg } from '../utils/reporteVentas';
 import { obtenerReporteComisiones, type FilaComision } from '../utils/comisiones';
 import { obtenerStaffData } from '../utils/staffAuth';
 import { obtenerVentasSinRegistro, opcionesEventos, resumenPropio, type OpcionEvento, type ResumenSinRegistro } from '../utils/ventasSinRegistro';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import './Reporte.css';
 
@@ -120,7 +120,7 @@ const Reporte: React.FC = () => {
       <IonHeader>
         <IonToolbar className="reporte-toolbar">
           <BotonMenu />
-          <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+          <LogoMarca className="toolbar-logo" />
           <IonTitle size="small">Mi Reporte</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={() => navigate('/comisiones')}>

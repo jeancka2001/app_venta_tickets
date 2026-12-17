@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from './msLoginAuth';
 import { biometriaActivaLocalmente } from './biometricAuth';
+import { EVENTO_SESION_STAFF, STAFF_PLATAFORMA_KEY } from './sesionStaffMarca';
 
 /* Login de personal (vendedores/admin/suscriptores-revendedores) — es un
    login DISTINTO al de clientes de app_tickets: pega contra /auth_admin
@@ -11,6 +12,11 @@ const URL_BASE = 'https://api.t-ickets.com/ms_login/api/v1';
 const API_HDR = { ...MS_LOGIN_AUTH_HEADERS, 'Content-Type': 'application/json' };
 
 const STORAGE_KEY = 'staffToken';
+
+/* Va en diferido porque obtenerStaffData() puede cerrar la sesion vencida en medio de un render. */
+const avisarCambioSesion = (): void => {
+  if (typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new Event(EVENTO_SESION_STAFF)), 0);
+};
 
 /* La sesión venció sola (JWT de 1 h) en un teléfono con login por huella:
    en vez de mandar al login, se pide la huella una vez y se renueva el
@@ -71,6 +77,8 @@ export const loginStaff = async (
       if (!staff) return { success: false, message: 'No se pudo leer la sesión.' };
       localStorage.setItem(STORAGE_KEY, data.token);
       localStorage.removeItem(KEY_POR_RENOVAR);
+      localStorage.setItem(STAFF_PLATAFORMA_KEY, String(staff.plataforma ?? ''));
+      avisarCambioSesion();
       return { success: true, data: staff };
     }
     return { success: false, message: data.message ?? 'Usuario o contraseña incorrectos.' };
@@ -133,8 +141,11 @@ export const staffAuthHeaders = (): Record<string, string> => {
 export const logoutStaff = ({ renovable = true }: { renovable?: boolean } = {}): void => {
   const habiaSesion = !!localStorage.getItem(STORAGE_KEY);
   localStorage.removeItem(STORAGE_KEY);
-  if (!renovable) localStorage.removeItem(KEY_POR_RENOVAR);
-  else if (habiaSesion && biometriaActivaLocalmente()) localStorage.setItem(KEY_POR_RENOVAR, '1');
+  if (!renovable) {
+    localStorage.removeItem(KEY_POR_RENOVAR);
+    localStorage.removeItem(STAFF_PLATAFORMA_KEY);
+  } else if (habiaSesion && biometriaActivaLocalmente()) localStorage.setItem(KEY_POR_RENOVAR, '1');
+  if (habiaSesion || !renovable) avisarCambioSesion();
 };
 
 /* Hay que pedir la huella para renovar: ya venció, o está por vencer. */

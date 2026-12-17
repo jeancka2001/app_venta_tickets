@@ -12,7 +12,7 @@ import { obtenerStaffData } from '../utils/staffAuth';
 import { actualizarMisPaginas, EVENTO_PAGINAS, paginasVisibles, type PaginaApp } from '../utils/permisosPaginas';
 import { consultarChatsPendientes, iniciarSondeoChats, usePendientesChats } from '../utils/chatsPendientes';
 import { EVENTO_ABRIR_CHATS, hayChatPorAbrir, iniciarPushStaff } from '../utils/pushStaff';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from './LogoMarca';
 import './MenuPaginas.css';
 
 export const ID_MENU = 'menu-paginas';
@@ -112,7 +112,7 @@ const MenuPaginas: React.FC = () => {
       onIonWillOpen={() => { recalcular(); actualizarMisPaginas(); }}>
       <IonHeader>
         <IonToolbar className="menu-toolbar">
-          <img src={marcaTickets} alt="T-ickets" className="menu-logo" />
+          <LogoMarca className="menu-logo" />
           <IonTitle size="small">Menú</IonTitle>
         </IonToolbar>
       </IonHeader>

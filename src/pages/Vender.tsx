@@ -14,7 +14,7 @@ import {
   obtenerMetodosPagoVendedor, METODOS_CONFIGURABLES, calcularTotalConComision,
   type MetodoPagoActivo,
 } from '../utils/metodosPago';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import './Vender.css';
 
@@ -155,7 +155,7 @@ const Vender: React.FC = () => {
         <IonToolbar className="vender-toolbar">
           <BotonMenu />
           <IonButtons slot="start">
-            <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+            <LogoMarca className="toolbar-logo" />
           </IonButtons>
           <IonTitle size="small">Vender</IonTitle>
         </IonToolbar>

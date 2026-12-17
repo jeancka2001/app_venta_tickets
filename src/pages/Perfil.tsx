@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router-dom';
 import { obtenerStaffData, logoutStaff } from '../utils/staffAuth';
 import { bajaPushStaff } from '../utils/pushStaff';
 import { eliminarCredencialesBiometricas } from '../utils/biometricAuth';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
+import { useMarca } from '../utils/marcaApp';
 import { BotonMenu } from '../components/MenuPaginas';
 import { LegalLinks } from '../components/Legal';
 import { useAppLock } from '../context/AppLockContext';
@@ -16,6 +17,7 @@ const Perfil: React.FC = () => {
   const navigate = useNavigate();
   const staff = obtenerStaffData();
   const [alertLogout, setAlertLogout] = useState(false);
+  const marca = useMarca();
   const { modo, config, abrirConfig } = useAppLock();
   const inicial = (staff?.name ?? staff?.username ?? '?').charAt(0);
 
@@ -35,7 +37,7 @@ const Perfil: React.FC = () => {
       <IonHeader>
         <IonToolbar className="perfil-toolbar">
           <BotonMenu />
-          <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+          <LogoMarca className="toolbar-logo" />
           <IonTitle size="small">Mi Perfil</IonTitle>
         </IonToolbar>
       </IonHeader>
@@ -59,6 +61,10 @@ const Perfil: React.FC = () => {
           <div className="perfil-item">
             <span className="item-label">Perfil</span>
             <h3 className="item-value">{staff?.perfil ?? '—'}</h3>
+          </div>
+          <div className="perfil-item">
+            <span className="item-label">Ticketera</span>
+            <h3 className="item-value">{marca.clave === 'mushuc' ? 'Mushuc Ticket' : 'Tickets Ecuador'}</h3>
           </div>
         </div>
 

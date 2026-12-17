@@ -7,7 +7,7 @@ import { searchOutline, chevronForwardOutline, ticketOutline, qrCodeOutline, che
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from '../utils/msLoginAuth';
-import marcaTickets from '../images/MARCA_TICKETS.png';
+import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import { errorDeRuc } from '../utils/identificacion';
 import { puedoVer } from '../utils/permisosPaginas';
@@ -115,7 +115,7 @@ const BuscarCliente: React.FC = () => {
       <IonHeader>
         <IonToolbar className="buscar-toolbar">
           <BotonMenu />
-          <img src={marcaTickets} alt="T-ickets" className="toolbar-logo" />
+          <LogoMarca className="toolbar-logo" />
           <IonTitle size="small">Buscar Cliente</IonTitle>
           <IonButtons slot="end">
             <IonButton onClick={() => navigate('/canjear-entradas')} aria-label="Canjear entradas">
