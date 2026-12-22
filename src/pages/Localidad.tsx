@@ -70,6 +70,9 @@ interface NavState {
   idPrecio?: number;
   comisionBoleto?: string;
   iva?: string;
+  comisionExtraNombre?: string | null;
+  comisionExtraTipo?: string | null;
+  comisionExtraValor?: string | number | null;
   // x2 (o x3...): boletos por precio. Correlativo: cada "+" suma un paquete; filas/mesas: sillas de a
   // "factor" en la misma mesa o fila. El backend lo vuelve a validar al comprar.
   factorBoletos?: number;
@@ -706,6 +709,9 @@ const Localidad: React.FC = () => {
                 sillasSeleccionadas: tipo === 'correlativo' ? [] : sel.map(s => s.silla ?? s.numero ?? null),
                 comisionBoleto:  parseFloat(st.comisionBoleto || '0'),
                 iva:             st.iva || '1.00',
+                comisionExtraNombre: st.comisionExtraNombre ?? null,
+                comisionExtraTipo:   st.comisionExtraTipo ?? null,
+                comisionExtraValor:  st.comisionExtraValor ?? null,
                 cliente,
               },
             });

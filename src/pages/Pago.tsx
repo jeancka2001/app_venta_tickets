@@ -1,3 +1,4 @@
+import { calcularComisionExtra } from '../utils/comisionExtra';
 import { useState, useEffect, useRef } from 'react';
 import {
   IonContent, IonHeader, IonPage, IonTitle, IonToolbar,
@@ -53,6 +54,10 @@ interface PagoState {
   factorBoletos?: number;
   // Opcion de compra elegida (promocion de la localidad); vacio = Individual
   modalidadCodigo?: string;
+  // Comision adicional del evento (utils/comisionExtra.ts)
+  comisionExtraNombre?: string | null;
+  comisionExtraTipo?: string | null;
+  comisionExtraValor?: string | number | null;
   cliente: Cliente | null;
 }
 
@@ -380,8 +385,11 @@ const Pago: React.FC = () => {
     ? precioNum * (1 - descuentoActivo.porcentaje / 100)
     : precioNum;
 
-  const { subtotal, comisionServicio, ivaImporte, comisionBancaria, total } =
+  const { subtotal, comisionServicio, ivaImporte, comisionBancaria, total: totalSinExtra } =
     calcularTotalConComision(precioParaCalculo, cantidadCobro, comBoleto * factorNum, ivaRate, met.pct, met.aplicaComisionBoleto);
+  // Comision adicional del evento: $ por boleto (entradas) o % del subtotal; sin IVA ni comision bancaria encima. Cortesia: $0
+  const comisionExtra = esCortesia ? { monto: 0, nombre: '' } : calcularComisionExtra(st, subtotal, cantidadNum);
+  const total = totalSinExtra + comisionExtra.monto;
 
   /* `total`: en modo "base" ya sale NETO -- va tal cual en valores.total y
      el backend no lo vuelve a tocar (RegistraCompra.controller.js confía en
@@ -830,6 +838,8 @@ const Pago: React.FC = () => {
           comision_bancaria: comisionBancaria.toFixed(2),
           description:       st.localidadNombre || '',
           iva:               ivaImporte.toFixed(2),
+          comision_extra:        comisionExtra.monto.toFixed(2),
+          comision_extra_nombre: comisionExtra.nombre,
         },
         // Descuento marcado por el vendedor (uno por venta). El backend
         // revalida (autorización + evento) y recalcula total_pago.
@@ -1626,6 +1636,12 @@ const Pago: React.FC = () => {
                   <span className="pago-val">${comisionServicio.toFixed(2)}</span>
                 </div>
               )}
+              {comisionExtra.monto > 0 && (
+                <div className="pago-fila">
+                  <span className="pago-lbl">{comisionExtra.nombre}</span>
+                  <span className="pago-val">${comisionExtra.monto.toFixed(2)}</span>
+                </div>
+              )}
               {ivaImporte > 0 && (
                 <div className="pago-fila">
                   <span className="pago-lbl">IVA ({Math.round(ivaRate * 100)}%)</span>
@@ -1753,6 +1769,12 @@ const Pago: React.FC = () => {
                   <div className="pago-fila">
                     <span className="pago-lbl">Servicio Em. por Boleto</span>
                     <span className="pago-val">${comisionServicio.toFixed(2)}</span>
+                  </div>
+                )}
+                {comisionExtra.monto > 0 && (
+                  <div className="pago-fila">
+                    <span className="pago-lbl">{comisionExtra.nombre}</span>
+                    <span className="pago-val">${comisionExtra.monto.toFixed(2)}</span>
                   </div>
                 )}
                 {ivaImporte > 0 && (
