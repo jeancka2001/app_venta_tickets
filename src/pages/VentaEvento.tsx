@@ -14,6 +14,7 @@ import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from '../utils/msLoginAuth';
 import { staffAuthHeaders } from '../utils/staffAuth';
+import { factorDePrecio } from '../utils/factorBoletos';
 import ZoomableImage from '../components/ZoomableImage';
 import { errorDeRuc } from '../utils/identificacion';
 import { CELULAR_GENERICO, celularFalta, correoFalta, correoSintetico, esCelularGenerico, esCorreoSintetico, sufijoAleatorio } from '../utils/clienteGenerico';
@@ -44,6 +45,8 @@ interface Localidad {
   comision_boleto?: string;
   // Boletos por precio (x2: dos entradas / dos sillas de la misma mesa por un precio)
   factor_boletos?: string | number | null;
+  correlativo_factor_boletos?: string | number | null;
+  correlativo_doble_boleto?: string | boolean | null;
   // Opciones de compra de la localidad (promociones con las mismas sillas): Evento -> Localidades y asientos
   modalidades?: { codigo: string; nombre: string; precio: string; factor: number }[];
   // Opcion elegida (se arma aqui: una fila por opcion)
@@ -356,7 +359,7 @@ const VentaEvento: React.FC = () => {
         codigoEvento: codigoEvento ?? '',
         idPrecio: precio.id,
         comisionBoleto: precio.comision_boleto ?? '0',
-        factorBoletos: Number(precio.factor_boletos) || 1,
+        factorBoletos: factorDePrecio(precio),
         modalidadCodigo: precio.modalidadCodigo || '',
         iva: evento?.iva ?? '1.00',
         // Comision adicional del evento (nombre, $ por boleto o % del subtotal)
