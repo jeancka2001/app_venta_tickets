@@ -59,6 +59,7 @@ export interface EventoAdmin {
   nombreConcierto: string;
   fechaConcierto: string;
   horaConcierto: string;
+  fecha_por_confirmar?: number | boolean | string | null;
   lugarConcierto: string;
   cuidadConcert: string;
   descripcionConcierto: string;
@@ -137,6 +138,7 @@ export interface CrearEventoPayload {
   nombreConcierto: string;
   fechaConcierto: string;
   horaConcierto: string;
+  fecha_por_confirmar?: number | boolean | string | null;
   lugarConcierto: string;
   cuidadConcert: string;
   descripcionConcierto: string;
@@ -168,6 +170,7 @@ export interface ActualizarDescripcionPayload {
   nombreConcierto: string;
   fechaConcierto: string;
   horaConcierto: string;
+  fecha_por_confirmar?: number | boolean | string | null;
   lugarConcierto: string;
   cuidadConcert: string;
   descripcionConcierto: string;

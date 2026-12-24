@@ -7,6 +7,7 @@ import { canalLocalidadGuardar, canalUsuariosLocalidad, localidadesDelEvento, us
 import { EditarAsientos, NuevaLocalidad, OpcionesCompra, type LocalidadEvento } from './AdminLocalidadesEditor';
 import { VentasLocalidadPanel } from './VentasLocalidad';
 import './Paneles.css';
+import { fechaPorConfirmar, TEXTO_FECHA_POR_CONFIRMAR } from '../utils/fechaEvento';
 
 /* Pestañas del evento (admin) que faltaban en la app y que sí tiene la web:
    - Localidades y asientos: cómo está armada cada localidad, cuántos asientos hay, cuántos se vendieron y sus opciones de compra.
@@ -277,7 +278,7 @@ export const PestanaInfo: React.FC<{ evento: EventoAdmin }> = ({ evento }) => {
       <div className="pn-card">
         <h3 className="pn-titulo">{e.nombreConcierto}</h3>
         {e.descripcionConcierto && <div className="pn-cuerpo" style={{ marginBottom: 10 }}>{e.descripcionConcierto}</div>}
-        {([['Fecha', e.fechaConcierto], ['Hora', e.horaConcierto], ['Lugar', e.lugarConcierto], ['Ciudad', e.cuidadConcert], ['Código', e.codigoEvento], ['Estado', e.estado]] as [string, string | undefined][])
+        {([['Fecha', fechaPorConfirmar(e) ? TEXTO_FECHA_POR_CONFIRMAR : e.fechaConcierto], ['Hora', fechaPorConfirmar(e) ? undefined : e.horaConcierto], ['Lugar', e.lugarConcierto], ['Ciudad', e.cuidadConcert], ['Código', e.codigoEvento], ['Estado', e.estado]] as [string, string | undefined][])
           .filter(([, v]) => v).map(([k, v]) => <div key={k} className="pn-fila"><span className="pn-lbl">{k}</span><span className="pn-val">{v}</span></div>)}
       </div>
       {e.mapaConcierto && <div className="pn-card" style={{ padding: 0, overflow: 'hidden' }}><img src={e.mapaConcierto} alt="Mapa del evento" style={{ width: '100%', display: 'block' }} /></div>}

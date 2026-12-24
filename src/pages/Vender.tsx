@@ -18,6 +18,7 @@ import {
 import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import './Vender.css';
+import { eventoVigente, fechaYHora } from '../utils/fechaEvento';
 
 const ESTADOS_LISTA = ['ACTIVO', 'PROCESO', 'PROXIMO', 'CANCELADO', 'FINALIZADO'];
 const ESTADOS_VENDIBLES = ['ACTIVO', 'PROCESO'];
@@ -28,6 +29,7 @@ interface Evento {
   nombreConcierto: string;
   fechaConcierto: string;
   horaConcierto: string;
+  fecha_por_confirmar?: number | boolean | string | null;
   lugarConcierto: string;
   cuidadConcert: string;
   imagenConcierto: string;
@@ -94,7 +96,7 @@ const Vender: React.FC = () => {
       const vendible = (ev: Evento) => ESTADOS_VENDIBLES.includes(String(ev.estado || '').toUpperCase());
       const todos = Array.from(mapa.values())
         // Los vendibles ya pasados no se ofrecen (igual que antes); el resto se muestra siempre
-        .filter((ev) => !vendible(ev) || new Date(ev.fechaConcierto + 'T23:59:59') > hoy);
+        .filter((ev) => !vendible(ev) || eventoVigente(ev, hoy));
       todos.sort((x, y) => (Number(vendible(y)) - Number(vendible(x)))
         || (vendible(x) ? x.fechaConcierto.localeCompare(y.fechaConcierto) : y.fechaConcierto.localeCompare(x.fechaConcierto)));
       setEventos(todos);
@@ -207,7 +209,7 @@ const Vender: React.FC = () => {
                     {String(ev.estado || '').toUpperCase() !== 'ACTIVO' && <span className={`evento-proceso evento-estado-${String(ev.estado || '').toLowerCase()}`}>{TEXTO_ESTADO[String(ev.estado || '').toUpperCase()] || ev.estado}</span>}
                     <div className="evento-detalle">
                       <IonIcon icon={calendarNumberOutline} />
-                      <span>{formatFecha(ev.fechaConcierto)} · {ev.horaConcierto}</span>
+                      <span>{fechaYHora(ev, formatFecha)}</span>
                     </div>
                     <div className="evento-detalle">
                       <IonIcon icon={locationOutline} />

@@ -13,6 +13,7 @@ import { logoutStaff } from '../utils/staffAuth';
 import LogoMarca from '../components/LogoMarca';
 import { BotonMenu } from '../components/MenuPaginas';
 import './AdminEventos.css';
+import { fechaYHora } from '../utils/fechaEvento';
 
 const estadoBadge: Record<string, string> = {
   ACTIVO: 'badge-activo',
@@ -125,7 +126,7 @@ const AdminEventos: React.FC = () => {
                 </div>
                 <div className="admin-evento-detalle">
                   <IonIcon icon={calendarNumberOutline} />
-                  <span>{formatFecha(ev.fechaConcierto)} · {ev.horaConcierto}</span>
+                  <span>{fechaYHora(ev, formatFecha)}</span>
                 </div>
                 <div className="admin-evento-detalle">
                   <IonIcon icon={locationOutline} />

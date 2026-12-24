@@ -9,6 +9,7 @@ import {
   crearEventoAdmin, actualizarDescripcionEvento, subirImagenEvento, type EventoAdmin,
 } from '../utils/adminEventos';
 import './AdminEventoForm.css';
+import { fechaPorConfirmar } from '../utils/fechaEvento';
 
 const IVA_OPCIONES = [
   { valor: '1.00', label: 'Sin IVA (0%)' },
@@ -32,6 +33,8 @@ const AdminEventoForm: React.FC = () => {
   const [descripcion, setDescripcion]         = useState(eventoEdit?.descripcionConcierto ?? '');
   const [iva, setIva]                         = useState(eventoEdit?.iva ?? '1.00');
   const [estado, setEstado]                   = useState('ACTIVO');
+  // Fecha por confirmar: se vende normal, sin mostrar la fecha ni la hora
+  const [porConfirmar, setPorConfirmar]       = useState(fechaPorConfirmar(eventoEdit));
 
   const [imagenUrl, setImagenUrl] = useState(eventoEdit?.imagenConcierto ?? '');
   const [mapaUrl, setMapaUrl]     = useState(eventoEdit?.mapaConcierto ?? '');
@@ -70,6 +73,7 @@ const AdminEventoForm: React.FC = () => {
           id_evento: eventoEdit.id,
           nombreConcierto: nombreConcierto.trim(),
           fechaConcierto, horaConcierto,
+          fecha_por_confirmar: porConfirmar,
           lugarConcierto: lugarConcierto.trim(),
           cuidadConcert: cuidadConcert.trim(),
           descripcionConcierto: descripcion.trim(),
@@ -82,6 +86,7 @@ const AdminEventoForm: React.FC = () => {
         const resultado = await crearEventoAdmin({
           nombreConcierto: nombreConcierto.trim(),
           fechaConcierto, horaConcierto,
+          fecha_por_confirmar: porConfirmar,
           lugarConcierto: lugarConcierto.trim(),
           cuidadConcert: cuidadConcert.trim(),
           descripcionConcierto: descripcion.trim(),
@@ -129,6 +134,10 @@ const AdminEventoForm: React.FC = () => {
                 <input type="time" value={horaConcierto} onChange={(e) => setHoraConcierto(e.target.value)} />
               </div>
             </div>
+            <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', margin: '4px 0 12px', fontSize: '0.85rem' }}>
+              <input type="checkbox" checked={porConfirmar} onChange={(e) => setPorConfirmar(e.target.checked)} />
+              <span><b>Fecha por confirmar.</b> Se vende normal, pero en la página, las apps, los boletos y los correos sale "Fecha por confirmar" en vez de la fecha y la hora. La fecha y la hora de aquí quedan solo como referencia.</span>
+            </label>
 
             <IonInput className="admin-input" fill="outline" label="Lugar" labelPlacement="floating"
               value={lugarConcierto} onIonInput={(e) => setLugarConcierto(e.detail.value ?? '')} />

@@ -23,6 +23,7 @@ import { generarYDescargarFacturaEvento } from '../utils/facturaEventoFinal';
 import { PestanaCanales, PestanaInfo, PestanaLocalidadesAsientos } from './AdminEventoPestanas';
 import { puedoVer } from '../utils/permisosPaginas';
 import './AdminEventoDetalle.css';
+import { fechaYHora } from '../utils/fechaEvento';
 
 /* Mismo criterio que normalizeIvaMultiplier() en Evetoespecifico.js: la
    columna eventos.iva guarda el multiplicador legado (1.15 = 15%), pero
@@ -341,7 +342,7 @@ const AdminEventoDetalle: React.FC = () => {
               </div>
               <div className="admin-fila">
                 <span className="admin-lbl">Fecha</span>
-                <span className="admin-val">{formatFecha(evento.fechaConcierto)} · {evento.horaConcierto}</span>
+                <span className="admin-val">{fechaYHora(evento, formatFecha)}</span>
               </div>
               <div className="admin-fila">
                 <span className="admin-lbl">Lugar</span>
