@@ -11,10 +11,10 @@ import {
   imageOutline, addOutline, searchOutline, mailOutline, closeOutline, saveOutline,
   sparklesOutline, warningOutline, barcodeOutline, closeCircleOutline, cameraOutline,
 } from 'ionicons/icons';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from '../utils/msLoginAuth';
-import { obtenerStaffData } from '../utils/staffAuth';
+import { logoutStaff, obtenerStaffData, staffAuthHeaders } from '../utils/staffAuth';
 import { generarYDescargarFactura } from '../utils/factura';
 import { escanearBoletoFisico } from '../utils/barcodeScanner';
 import ZoomableImage from '../components/ZoomableImage';
@@ -26,6 +26,11 @@ const URL_MIKROTIV2 = 'https://api.t-ickets.com/mikrotiv2';
 const URL_UPLOAD_IMG = 'https://codigomarret.online/upload/api/img';
 const TICKET_PDF_URL = 'https://api.t-ickets.com/ticket/api/v1/ticket_pdf_link';
 const API_HDR = { ...MS_LOGIN_AUTH_HEADERS, 'Content-Type': 'application/json' };
+/* Ventas y pagos llevan la sesion del vendedor (su JWT): el backend ya no acepta el id_operador del cuerpo como prueba
+   de quien vende (efectivo, tarjeta local, canje, cortesia) ni de quien aprueba un pago. Si la sesion vencio responde
+   401 con sesion_expirada y se pide iniciar sesion otra vez. */
+const hdrVendedor = () => ({ ...staffAuthHeaders(), 'Content-Type': 'application/json' });
+const esSesionVencida = (err: unknown) => axios.isAxiosError(err) && err.response?.status === 401;
 
 /* Mismo endpoint de OCR que usa Pago.tsx (Google Vision via
    flasapi_speed_comnet) para leer automáticamente el comprobante que se
@@ -116,6 +121,7 @@ const formatFecha = (fecha: string) => {
 
 const DetalleCompra: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const staff = obtenerStaffData();
 
   const [registro, setRegistro] = useState<Registro | null>(null);
@@ -294,10 +300,11 @@ const DetalleCompra: React.FC = () => {
         enviar_correo: true, generar_ticket: true, send_email: true,
         notify: true, notificar: true, enviar_ticket: true,
       };
-      const { data } = await axios.post(`${URL_BASE}/registraPagos`, payload, { headers: API_HDR });
+      const { data } = await axios.post(`${URL_BASE}/registraPagos`, payload, { headers: hdrVendedor() });
       if (data.success) { setToast('Pago aprobado — se generaron los boletos.'); await cargar(); }
       else setToast(data.message ?? 'No se pudo aprobar el pago.');
-    } catch {
+    } catch (err: unknown) {
+      if (esSesionVencida(err)) { logoutStaff(); navigate('/home', { replace: true }); return; }
       setToast('Error de conexión al aprobar el pago.');
     } finally {
       setProcesando(null);

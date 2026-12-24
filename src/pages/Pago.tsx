@@ -20,7 +20,7 @@ import {
   obtenerMetodosPagoVendedor, METODOS_CONFIGURABLES, calcularTotalConComision,
   type CategoriaMetodo,
 } from '../utils/metodosPago';
-import { obtenerStaffData, logoutStaff } from '../utils/staffAuth';
+import { obtenerStaffData, logoutStaff, staffAuthHeaders } from '../utils/staffAuth';
 import {
   obtenerDescuentosVendedor, aplicarDescuento, validarCodigoDescuento,
   type DescuentoVendedor, type CodigoDescuento,
@@ -31,6 +31,11 @@ import type { Cliente } from './VentaEvento';
 import './Pago.css';
 
 const API_HDR = { ...MS_LOGIN_AUTH_HEADERS, 'Content-Type': 'application/json' };
+/* Ventas y pagos llevan la sesion del vendedor (su JWT): el backend ya no acepta el id_operador del cuerpo como prueba
+   de quien vende (efectivo, tarjeta local, canje, cortesia) ni de quien aprueba un pago. Si la sesion vencio responde
+   401 con sesion_expirada y se pide iniciar sesion otra vez. */
+const hdrVendedor = () => ({ ...staffAuthHeaders(), 'Content-Type': 'application/json' });
+const esSesionVencida = (err: unknown) => axios.isAxiosError(err) && err.response?.status === 401;
 const URL_BASE = 'https://api.t-ickets.com/ms_login/api/v1';
 
 interface PagoState {
@@ -866,7 +871,7 @@ const Pago: React.FC = () => {
         ...(esLocal ? { canjear: esFisico, enviar_correo: enviarCorreo } : {}),
       };
 
-      const { data } = await axios.post(`${URL_BASE}/registraCompra`, payload, { headers: API_HDR });
+      const { data } = await axios.post(`${URL_BASE}/registraCompra`, payload, { headers: hdrVendedor() });
 
       const restante = DURACION_MINIMA_MS - (Date.now() - inicioRegistro);
       if (restante > 0) await new Promise(r => setTimeout(r, restante));
@@ -897,6 +902,7 @@ const Pago: React.FC = () => {
       }
     } catch (err: unknown) {
       setFase('seleccion');
+      if (esSesionVencida(err)) { logoutStaff(); navigate('/home', { replace: true }); return; }
       setError(
         axios.isAxiosError(err) && err.response?.data?.message
           ? err.response.data.message
@@ -1059,14 +1065,15 @@ const Pago: React.FC = () => {
         estado:      'Comprobar',
         total_pago:  total.toFixed(2),
       };
-      const { data } = await axios.post(`${URL_BASE}/registraPagos`, payload, { headers: API_HDR });
+      const { data } = await axios.post(`${URL_BASE}/registraPagos`, payload, { headers: hdrVendedor() });
       if (data.success) {
         setComprobanteAdjuntado(true);
         setFase('exito');
       } else {
         setErrorComprobante(data.message ?? 'No se pudo registrar el comprobante. Intenta de nuevo.');
       }
-    } catch {
+    } catch (err: unknown) {
+      if (esSesionVencida(err)) { logoutStaff(); navigate('/home', { replace: true }); return; }
       setErrorComprobante('Error de conexión al subir el comprobante.');
     } finally {
       setSubiendoComprobante(false);
