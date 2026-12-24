@@ -175,13 +175,13 @@ export const VentasLocalidadPanel: React.FC<{
           </div>
           <div className="pn-botones">
             <IonButton size="small" fill="outline" disabled={guardando} onClick={revisar}>Revisar</IonButton>
-            {revision && <IonButton size="small" className="pn-boton-p" disabled={guardando || !revision.renombradas} onClick={aplicar}>Aplicar y reenviar boletos</IonButton>}
+            {revision && <IonButton size="small" className="pn-boton-p" disabled={guardando || !(revision.renombradas || revision.desactualizados)} onClick={aplicar}>Aplicar y reenviar boletos</IonButton>}
           </div>
           {revision && (
             <p className="pn-sub" style={{ marginTop: 8 }}>
-              {revision.renombradas
-                ? `Cambian ${revision.renombradas} de ${revision.mesas} mesas (${revision.asientos} asientos); ${revision.compras} compra(s) tienen boletos en ellas y se les reenvían.`
-                : 'Las mesas ya tienen esos nombres: no hay nada que cambiar.'}
+              {revision.renombradas ? `Cambian ${revision.renombradas} de ${revision.mesas} mesas (${revision.asientos} asientos). ` : 'Las mesas ya tienen esos nombres. '}
+              {revision.desactualizados ? `${revision.desactualizados} boleto(s) vendidos dicen otro asiento que el suyo: se corrigen. ` : ''}
+              {revision.compras ? `${revision.compras} compra(s) reciben otra vez sus boletos.` : (!revision.renombradas ? 'No hay nada que cambiar.' : '')}
               <br />
               {(revision.nombres || []).filter((x: { de: string; a: string }) => x.de !== x.a).slice(0, 30)
                 .map((x: { de: string; a: string }) => `${mostrarMesa(x.de)} → ${mostrarMesa(x.a)}`).join(' · ')}
