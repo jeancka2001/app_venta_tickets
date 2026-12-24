@@ -15,6 +15,7 @@ import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from '../utils/msLoginAuth';
 import { staffAuthHeaders } from '../utils/staffAuth';
 import { factorDePrecio } from '../utils/factorBoletos';
+import { esLocalidadGratis, maximoGratis, textoPrecio } from '../utils/localidadGratis';
 import ZoomableImage from '../components/ZoomableImage';
 import { errorDeRuc } from '../utils/identificacion';
 import { CELULAR_GENERICO, celularFalta, correoFalta, correoSintetico, esCelularGenerico, esCorreoSintetico, sufijoAleatorio } from '../utils/clienteGenerico';
@@ -52,6 +53,9 @@ interface Localidad {
   // Opcion elegida (se arma aqui: una fila por opcion)
   modalidadCodigo?: string;
   modalidadNombre?: string;
+  // Localidad gratis (panel: Evento > Precios > Editar): se entrega con el metodo Gratis, hasta un maximo por persona
+  gratis?: number | string | null;
+  max_gratis_por_persona?: number | string | null;
 }
 
 interface EventoState {
@@ -361,6 +365,8 @@ const VentaEvento: React.FC = () => {
         comisionBoleto: precio.comision_boleto ?? '0',
         factorBoletos: factorDePrecio(precio),
         modalidadCodigo: precio.modalidadCodigo || '',
+        gratis: esLocalidadGratis(precio),
+        maxGratis: maximoGratis(precio),
         iva: evento?.iva ?? '1.00',
         // Comision adicional del evento (nombre, $ por boleto o % del subtotal)
         ...comisionExtraDeEvento(evento),
@@ -516,7 +522,7 @@ const VentaEvento: React.FC = () => {
                 <IonText color="medium"><p className="sin-precios">No hay localidades disponibles</p></IonText>
               )}
 
-              {!cargandoPrecios && precios.flatMap((p) => [p, ...(p.modalidades || []).map((m) => ({
+              {!cargandoPrecios && precios.flatMap((p) => [p, ...(esLocalidadGratis(p) ? [] : (p.modalidades || [])).map((m) => ({
                 ...p, precio_normal: String(m.precio), factor_boletos: m.factor, modalidadCodigo: m.codigo, modalidadNombre: m.nombre,
               }))]).map((p) => (
                 <div key={`${p.id}-${p.modalidadCodigo || ''}`} className="localidad-row" onClick={() => seleccionarLocalidad(p)}>
@@ -524,10 +530,13 @@ const VentaEvento: React.FC = () => {
                     <span className="localidad-nombre">
                       {p.localidad.replace(/__+/g, '').trim()}{p.modalidadNombre ? ` · ${p.modalidadNombre}` : ((p.modalidades || []).length ? ' · Individual' : '')}
                     </span>
-                    <span className="localidad-disp">{p.cantidad_disponible} disponibles</span>
+                    <span className="localidad-disp">
+                      {p.cantidad_disponible} disponibles
+                      {esLocalidadGratis(p) ? ` · gratis, máx. ${maximoGratis(p)} por persona` : ''}
+                    </span>
                   </div>
                   <div className="localidad-precio-row">
-                    <span className="localidad-precio">${parseFloat(p.precio_normal).toFixed(2)}</span>
+                    <span className="localidad-precio">{textoPrecio(p, p.precio_normal)}</span>
                     <IonIcon icon={chevronForwardOutline} />
                   </div>
                 </div>

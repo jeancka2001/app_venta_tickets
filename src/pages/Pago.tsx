@@ -27,6 +27,7 @@ import {
 } from '../utils/descuentos';
 import { esCelularGenerico } from '../utils/clienteGenerico';
 import { puedeRegistrarCortesia } from '../utils/cortesias';
+import { FORMA_PAGO_GRATIS } from '../utils/localidadGratis';
 import type { Cliente } from './VentaEvento';
 import './Pago.css';
 
@@ -59,6 +60,9 @@ interface PagoState {
   factorBoletos?: number;
   // Opcion de compra elegida (promocion de la localidad); vacio = Individual
   modalidadCodigo?: string;
+  // Localidad gratis: se entrega con el metodo "Gratis" ($0.00, hasta maxGratis por cedula; el backend lo revisa)
+  gratis?: boolean;
+  maxGratis?: number;
   // Comision adicional del evento (utils/comisionExtra.ts)
   comisionExtraNombre?: string | null;
   comisionExtraTipo?: string | null;
@@ -73,6 +77,13 @@ interface MetodoItem { key: string; label: string; pct: number; desc: string; ca
 const METODO_CORTESIA: MetodoItem = {
   key: 'Cortesia', label: 'Cortesía', pct: 0, desc: 'Entrada sin cobro · $0.00', categoria: 'local', aplicaComisionBoleto: false,
 };
+
+/* Gratis ($0.00): unico metodo de una localidad marcada como gratis en el panel (Evento > Precios > Editar). Igual que en
+   la pagina: no se cobra nada, la venta queda pagada al momento y el backend manda los boletos al correo del cliente.
+   El backend revisa que la localidad sea gratis y el maximo por persona (cedula del cliente); con otro metodo la rechaza. */
+const metodoGratis = (max: number): MetodoItem => ({
+  key: FORMA_PAGO_GRATIS, label: 'Gratis', pct: 0, desc: `Sin costo · máximo ${max} por persona`, categoria: 'local', aplicaComisionBoleto: false,
+});
 
 /* "A-s-1" -> "A · Silla 1" (mismo formato que ya usa localidades_items.silla
    / ticket_usuarios.sillas en toda la app -- ver numeroDeSilla en
@@ -259,6 +270,16 @@ const Pago: React.FC = () => {
         return;
       }
 
+      // Localidad gratis: solo el metodo Gratis (no depende de los metodos asignados al vendedor)
+      if (st.gratis) {
+        if (cancelado) return;
+        const listaGratis = [metodoGratis(Math.max(1, Number(st.maxGratis) || 2))];
+        setMetodosDisponibles(listaGratis);
+        setAvisoMetodos('');
+        setMetodo(FORMA_PAGO_GRATIS);
+        return;
+      }
+
       const resp = await obtenerMetodosPagoVendedor(st.codigoEvento);
       const activos = resp.data;
       console.log('[Pago] metodos que devolvio el backend (ya filtrados por usuario_metodos_pago si aplica):', activos, 'restringido:', resp.restringido);
@@ -311,7 +332,7 @@ const Pago: React.FC = () => {
       setMetodo(prev => (lista.some(x => x.key === prev) ? prev : (lista[0]?.key || '')));
     })();
     return () => { cancelado = true; };
-  }, [st.codigoEvento, intentoMetodos]);
+  }, [st.codigoEvento, intentoMetodos, st.gratis, st.maxGratis]);
 
   useEffect(() => {
     let cancelado = false;
@@ -333,7 +354,9 @@ const Pago: React.FC = () => {
   const esLocal = met.categoria === 'local';
   const esTransferencia = met.categoria === 'transferencia';
   const esDuna = met.key === 'Duna';
-  const esCortesia = met.key === 'Cortesia';
+  // Gratis se trata como la cortesia en los montos: todo $0.00, sin descuentos ni tarifas especiales
+  const esCortesia = met.key === 'Cortesia' || met.key === FORMA_PAGO_GRATIS;
+  const esGratis = met.key === FORMA_PAGO_GRATIS;
   const esQrDuna = esDuna && dunaModo === 'qr';
 
   /* Métodos que el backend deja "Pagado" en el mismo POST de
@@ -342,7 +365,7 @@ const Pago: React.FC = () => {
      propósito: aunque su categoría es "local", el backend lo deja
      "Pendiente" (genera una factura Comnet aparte, no confirma el pago
      al momento -- ver PagoEfectivo en functionPagos.js). */
-  const quedaPagadoAlInstante = ['Efectivo-Local', 'Tarjeta-Local', 'Efectivo-QR', 'Cortesia'].includes(met.key);
+  const quedaPagadoAlInstante = ['Efectivo-Local', 'Tarjeta-Local', 'Efectivo-QR', 'Cortesia', FORMA_PAGO_GRATIS].includes(met.key);
 
   /* Descuento 50% (discapacidad / tercera edad): usa el precio_discapacidad de la localidad, igual que el panel web.
      Solo rebaja si ese precio es menor al normal (si la localidad lo tiene igual, no hay nada que restar y se avisa).
@@ -853,7 +876,8 @@ const Pago: React.FC = () => {
           ? { descuento: { codigo: codigoAplicado.codigo } }
           : (descuentoSel && !esCortesia ? { descuento: { id: descuentoSel } } : {})),
         // Cortesia ($0.00): el backend deja todo en 0, valida el permiso y no admite descuentos
-        ...(esCortesia ? { cortesia: true } : {}),
+        // (Gratis va con su propio metodo: sin la marca de cortesia)
+        ...(esCortesia && !esGratis ? { cortesia: true } : {}),
         // Tarjeta física (POS en mano): número de lote y referencia del
         // voucher. El backend también los exige/valida para este método.
         ...(esTarjetaFisica ? { tarjeta_lote: tarjetaLote, tarjeta_referencia: tarjetaReferencia } : {}),

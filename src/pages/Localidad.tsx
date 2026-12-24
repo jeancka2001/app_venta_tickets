@@ -77,6 +77,9 @@ interface NavState {
   // "factor" en la misma mesa o fila. El backend lo vuelve a validar al comprar.
   factorBoletos?: number;
   modalidadCodigo?: string;
+  // Localidad gratis: hasta maxGratis entradas por persona (sin registro masivo)
+  gratis?: boolean;
+  maxGratis?: number;
   cliente: Cliente | null;
 }
 
@@ -135,7 +138,10 @@ const Localidad: React.FC = () => {
   const [segundosRestantes, setSegundosRestantes] = useState(TIEMPO_SELECCION_SEG);
   // Registro masivo: permite vender mas de 10 entradas en una sola venta
   const [masivo, setMasivo] = useState(false);
-  const limite = masivo ? MAX_MASIVO : MAX_SEL;
+  const esGratis = !!st.gratis;
+  const limite = esGratis
+    ? Math.max(1, Math.min(MAX_SEL, Math.floor(Number(st.maxGratis) || 2)))
+    : (masivo ? MAX_MASIVO : MAX_SEL);
 
   const selRef        = useRef<SillaItem[]>([]);
   const corrActivoRef = useRef(false);
@@ -503,6 +509,9 @@ const Localidad: React.FC = () => {
           <span>Vendiendo a:</span> <strong>{cliente?.nombreCompleto || cliente?.cedula || '—'}</strong>
         </div>
 
+        {esGratis ? (
+          <p className="corr-desc">Localidad gratis: máximo {limite} por persona. Se entrega con el método Gratis ($0.00).</p>
+        ) : (
         <label className="masivo-chip">
           <input
             type="checkbox"
@@ -518,6 +527,7 @@ const Localidad: React.FC = () => {
           />
           <span>Registro masivo <small>(hasta {MAX_MASIVO} entradas en una venta)</small></span>
         </label>
+        )}
 
         <div className={`temporizador-chip ${segundosRestantes <= 30 ? 'temporizador-critico' : ''}`}>
           <IonIcon icon={timeOutline} />
@@ -683,7 +693,7 @@ const Localidad: React.FC = () => {
             <IonIcon icon={cartOutline} className="cart-ico" />
             <div>
               <span className="cart-q">{cantCarrito}/{limite} asientos</span>
-              <span className="cart-t">${totalCarrito.toFixed(2)}</span>
+              <span className="cart-t">{esGratis ? 'GRATIS' : `$${totalCarrito.toFixed(2)}`}</span>
             </div>
           </div>
           <IonButton className="btn-pay" disabled={!listoParaPagar} onClick={() => {
@@ -701,6 +711,8 @@ const Localidad: React.FC = () => {
                 cantidad:        cantCarrito,
                 factorBoletos:   factor,
                 modalidadCodigo: st.modalidadCodigo || '',
+                gratis:          esGratis,
+                maxGratis:       limite,
                 idSillas:        tipo === 'correlativo' ? [] : sel.map(s => s.idsilla),
                 // Etiqueta cruda de cada asiento elegido (mismo orden que
                 // idSillas) -- solo para que Pago.tsx pueda mostrarle al
