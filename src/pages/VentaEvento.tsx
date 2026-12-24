@@ -8,12 +8,13 @@ import {
 import {
   chevronBackOutline, searchOutline, checkmarkCircleOutline,
   personAddOutline, peopleOutline, chevronForwardOutline,
-  mapOutline, gridOutline, closeOutline, alertCircleOutline,
+  mapOutline, gridOutline, closeOutline, alertCircleOutline, swapHorizontalOutline,
 } from 'ionicons/icons';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { MS_LOGIN_AUTH_HEADERS } from '../utils/msLoginAuth';
 import { staffAuthHeaders } from '../utils/staffAuth';
+import { puedoVer } from '../utils/permisosPaginas';
 import { factorDePrecio } from '../utils/factorBoletos';
 import { esLocalidadGratis, maximoGratis, textoPrecio } from '../utils/localidadGratis';
 import ZoomableImage from '../components/ZoomableImage';
@@ -385,6 +386,14 @@ const VentaEvento: React.FC = () => {
             </IonButton>
           </IonButtons>
           <IonTitle size="small">{evento?.nombreConcierto ?? 'Vender entrada'}</IonTitle>
+          {/* Ventas y asientos: cambiar los asientos de una compra o numerar las mesas (reenvía el correo con el mismo QR) */}
+          {puedoVer('evento_ventas_asientos') && (
+            <IonButtons slot="end">
+              <IonButton aria-label="Ventas y asientos" onClick={() => navigate(`/venta/${codigoEvento}/ventas-asientos`)}>
+                <IonIcon icon={swapHorizontalOutline} slot="icon-only" />
+              </IonButton>
+            </IonButtons>
+          )}
         </IonToolbar>
       </IonHeader>
 

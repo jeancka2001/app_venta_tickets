@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import type { EventoAdmin } from '../utils/adminEventos';
 import { canalLocalidadGuardar, canalUsuariosLocalidad, localidadesDelEvento, usuarioSinComisiones, ventaPersonalEvento, ventaPersonalGuardarEvento } from '../utils/panelesAdmin';
 import { EditarAsientos, NuevaLocalidad, OpcionesCompra, type LocalidadEvento } from './AdminLocalidadesEditor';
+import { VentasLocalidadPanel } from './VentasLocalidad';
 import './Paneles.css';
 
 /* Pestañas del evento (admin) que faltaban en la app y que sí tiene la web:
@@ -21,7 +22,7 @@ export const PestanaLocalidadesAsientos: React.FC<{ codigoEvento: string }> = ({
   const [datos, setDatos] = useState<LocalidadEvento[] | null>(null);
   const [error, setError] = useState('');
   const [toast, setToast] = useState<{ texto: string; ok: boolean } | null>(null);
-  const [modo, setModo] = useState<{ que: 'editar' | 'opciones' | 'nueva'; loc?: LocalidadEvento } | null>(null);
+  const [modo, setModo] = useState<{ que: 'editar' | 'opciones' | 'nueva' | 'ventas'; loc?: LocalidadEvento } | null>(null);
   const [modalidadesOk, setModalidadesOk] = useState(true);
 
   const cargar = useCallback(async () => {
@@ -46,6 +47,7 @@ export const PestanaLocalidadesAsientos: React.FC<{ codigoEvento: string }> = ({
         {modo.que === 'editar' && actual && <EditarAsientos codigoEvento={codigoEvento} loc={actual} toast={avisar} onCerrar={() => setModo(null)} onCambio={recargar} />}
         {modo.que === 'opciones' && actual && <OpcionesCompra key={`${actual.id_localidades}-${(actual.modalidades || []).length}`} codigoEvento={codigoEvento} loc={actual} toast={avisar} onCerrar={() => setModo(null)} onCambio={recargar} />}
         {modo.que === 'nueva' && <NuevaLocalidad codigoEvento={codigoEvento} toast={avisar} onCerrar={() => setModo(null)} onCambio={recargar} />}
+        {modo.que === 'ventas' && actual && <VentasLocalidadPanel codigoEvento={codigoEvento} loc={actual} toast={avisar} onCerrar={() => { setModo(null); recargar(); }} />}
         {cierre}
       </>
     );
@@ -87,6 +89,7 @@ export const PestanaLocalidadesAsientos: React.FC<{ codigoEvento: string }> = ({
                 )}
                 <div className="pn-botones">
                   <IonButton size="small" className="pn-boton-p" onClick={() => setModo({ que: 'editar', loc: l })}>Editar asientos</IonButton>
+                  <IonButton size="small" fill="outline" onClick={() => setModo({ que: 'ventas', loc: l })}>Ventas y asientos</IonButton>
                   {modalidadesOk && <IonButton size="small" fill="outline" onClick={() => setModo({ que: 'opciones', loc: l })}>Opciones de compra{activas ? ` (${activas})` : ''}</IonButton>}
                   {(l.tipo === 'fila' || l.tipo === 'mesa') && (
                     <IonButton size="small" fill="outline" onClick={() => navigate(`/admin/evento/${codigoEvento}/localidad/${l.id_localidades}/asientos`, { state: { localidadNombre: l.localidad, tipoLocalidad: l.tipo } })}>

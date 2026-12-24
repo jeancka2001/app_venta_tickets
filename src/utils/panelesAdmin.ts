@@ -128,3 +128,14 @@ export const canalUsuariosLocalidad = (codigoEvento: string, localidad: string, 
   pedir(() => axios.post(`${RAIZ}/venta_personal/localidad_usuarios`, { codigoEvento, localidad, usuarios }, { headers: hdr() }));
 export const usuarioSinComisiones = (id_usuario: number, sin_comisiones: boolean) =>
   pedir(() => axios.post(`${RAIZ}/venta_personal/usuario`, { id_usuario, sin_comisiones }, { headers: hdr() }));
+
+/* ---------------- Evento: Ventas y asientos de una localidad (igual que la web) ----------------
+   Compras con sus asientos, cambiar los asientos de una compra y numerar las mesas seguidas. El boleto conserva su
+   QR y, al guardar, el backend reenvía el correo de las compras pagadas con los asientos nuevos. También vendedores
+   y organizadores con el evento asignado (página "evento_ventas_asientos"). */
+export const ventasDeLocalidad = (codigoEvento: string, id_localidades: number) =>
+  pedir(() => axios.get(`${RAIZ}/evento_localidades/ventas`, { headers: hdr(), params: { codigoEvento, id_localidades }, timeout: 60000 }));
+export const renumerarMesas = (codigoEvento: string, id_localidades: number, letra: string, inicio: number, aplicar: boolean) =>
+  pedir(() => axios.post(`${RAIZ}/evento_localidades/ventas/renumerar`, { codigoEvento, id_localidades, letra, inicio, aplicar }, { headers: hdr(), timeout: 120000 }));
+export const asignarAsientosCompra = (codigoEvento: string, id_localidades: number, id_registraCompra: number, asientos: number[]) =>
+  pedir(() => axios.post(`${RAIZ}/evento_localidades/ventas/asignar`, { codigoEvento, id_localidades, id_registraCompra, asientos }, { headers: hdr(), timeout: 60000 }));

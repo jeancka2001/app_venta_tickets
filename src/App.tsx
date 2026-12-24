@@ -11,6 +11,7 @@ import AdminEventoForm from './pages/AdminEventoForm';
 import AdminEventoDetalle from './pages/AdminEventoDetalle';
 import AdminReportePorUsuario from './pages/AdminReportePorUsuario';
 import AdminLocalidadAsientos from './pages/AdminLocalidadAsientos';
+import VentasAsientosEvento from './pages/VentasLocalidad';
 import AdminMetodosPago from './pages/AdminMetodosPago';
 import AdminDescuentos from './pages/AdminDescuentos';
 import AdminSincronizarFisicos from './pages/AdminSincronizarFisicos';
@@ -93,6 +94,7 @@ const App: React.FC = () => (
         <Route path="/home" element={<Home />} />
         <Route path="/dashboard/*" element={<RutaProtegida><Dashboard /></RutaProtegida>} />
         <Route path="/venta/:codigoEvento" element={<RutaProtegida><VentaEvento /></RutaProtegida>} />
+        <Route path="/venta/:codigoEvento/ventas-asientos" element={<RutaPagina clave="evento_ventas_asientos"><VentasAsientosEvento /></RutaPagina>} />
         <Route path="/localidad/:id" element={<RutaProtegida><Localidad /></RutaProtegida>} />
         <Route path="/pago" element={<RutaProtegida><Pago /></RutaProtegida>} />
         <Route path="/detalle-compra/:id" element={<RutaProtegida><DetalleCompra /></RutaProtegida>} />
