@@ -19,6 +19,8 @@ import { generarYDescargarFactura } from '../utils/factura';
 import { escanearBoletoFisico } from '../utils/barcodeScanner';
 import ZoomableImage from '../components/ZoomableImage';
 import './DetalleCompra.css';
+import { enlaceBoletoMarca } from '../utils/boletoMarca';
+import { plataformaStaff } from '../utils/plataformaApp';
 
 const URL_BASE = 'https://api.t-ickets.com/ms_login/api/v1';
 const URL_MIKROTI = 'https://api.t-ickets.com/mikroti';
@@ -359,7 +361,8 @@ const DetalleCompra: React.FC = () => {
         { cedula: registro.cedula, codigoEvento, id_ticket_usuarios: [ticket.id] },
         { headers: API_HDR });
       const link = data?.link ?? data?.data?.link ?? data?.url;
-      if (link) window.open(String(link).replace('flash', 'api'), '_system');
+      // Evento de Mushuc: el mismo boleto en la pagina de Mushuc (como en su panel web), no el de Tickets
+      if (link) window.open(enlaceBoletoMarca(String(link).replace('flash', 'api'), plataformaStaff()), '_system');
       else setToast('No se pudo obtener el PDF de este boleto.');
     } catch {
       setToast('Error de conexión al pedir el PDF.');

@@ -1,4 +1,14 @@
 import { NativeBiometric, AccessControl } from '@capgo/capacitor-native-biometric';
+import { STAFF_PLATAFORMA_KEY } from './sesionStaffMarca';
+
+/* Nombre de la marca del ultimo usuario que entro (sin importar marcaApp: staffAuth importa este archivo) */
+const nombreMarca = (): string => {
+  try {
+    return localStorage.getItem(STAFF_PLATAFORMA_KEY) === 'mushuc' ? 'Mushuc Ticket' : 'T-ickets';
+  } catch {
+    return 'T-ickets';
+  }
+};
 
 /* Copiado de app_tickets/src/utils/biometricAuth.ts (ya probado y corregido
    en dispositivos reales) -- mismo mecanismo, solo cambia el "server" para
@@ -153,7 +163,7 @@ const pedirUnaVez = async (): Promise<ResultadoHuella> => {
   try {
     const creds = await NativeBiometric.getSecureCredentials({
       server: SERVER,
-      reason: 'Inicia sesión en T-ickets Ventas',
+      reason: `Inicia sesión en ${nombreMarca()} Ventas`,
       title: 'Iniciar sesión',
       subtitle: 'Usa tu huella para continuar',
       negativeButtonText: 'Usar usuario y contraseña',

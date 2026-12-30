@@ -6,7 +6,8 @@ import { plataformaDe } from './plataformaApp';
 
 /* Marca de la app segun la ticketera del usuario que entro:
    - Tickets Ecuador (la principal): logo T-ickets y barras azules, como siempre.
-   - Mushuc Ticket: su logo y barras moradas (clase marca-mushuc en <body>, ver theme/marca.css).
+   - Mushuc Ticket: su logo para fondo oscuro y barras negras, la paleta de su pagina (clase marca-mushuc en <body>,
+     ver theme/marca.css).
    La pantalla de login no cambia: ahi todavia no se sabe quien va a entrar. */
 
 export interface MarcaApp {
