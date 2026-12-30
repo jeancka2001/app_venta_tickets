@@ -24,6 +24,8 @@ const PAGINAS: { clave: string; nombre: string; seccion: string }[] = [
   { clave: 'espacios', nombre: 'Crear espacio', seccion: 'Gestión de eventos' },
   { clave: 'eventos', nombre: 'Eventos', seccion: 'Gestión de eventos' },
   { clave: 'evento_localidades', nombre: 'Eventos: Localidades y asientos', seccion: 'Gestión de eventos' },
+  { clave: 'evento_ventas_asientos', nombre: 'Eventos: Ventas y asientos de la localidad', seccion: 'Gestión de eventos' },
+  { clave: 'evento_sillas', nombre: 'Eventos: Agregar o quitar sillas y mesas (eventos asignados)', seccion: 'Gestión de eventos' },
   { clave: 'suscriptores', nombre: 'Suscriptores', seccion: 'Clientes' },
   { clave: 'vender', nombre: 'Vender tickets', seccion: 'Ventas' },
   { clave: 'aprobar', nombre: 'Ventas por aprobar', seccion: 'Ventas' },

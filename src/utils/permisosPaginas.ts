@@ -46,6 +46,8 @@ const ROLES_EXTRA: Record<string, string[]> = {
   suscriptores: ADMINS,
   // Vender > Ventas y asientos: cambiar los asientos de una compra y numerar las mesas (backend: PREDETERMINADAS.evento_ventas_asientos)
   evento_ventas_asientos: ['admin', 'super_admin', 'vendedores'],
+  // Vender > Agregar o quitar sillas y mesas (backend: PREDETERMINADAS.evento_sillas). Se da a usuarios elegidos
+  evento_sillas: ['admin', 'super_admin'],
 };
 
 const norm = (p: unknown) => String(p ?? '').trim().toLowerCase();

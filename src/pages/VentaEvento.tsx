@@ -8,7 +8,7 @@ import {
 import {
   chevronBackOutline, searchOutline, checkmarkCircleOutline,
   personAddOutline, peopleOutline, chevronForwardOutline,
-  mapOutline, gridOutline, closeOutline, alertCircleOutline, swapHorizontalOutline,
+  mapOutline, gridOutline, closeOutline, alertCircleOutline, swapHorizontalOutline, addCircleOutline,
 } from 'ionicons/icons';
 import { useParams, useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -387,11 +387,19 @@ const VentaEvento: React.FC = () => {
           </IonButtons>
           <IonTitle size="small">{evento?.nombreConcierto ?? 'Vender entrada'}</IonTitle>
           {/* Ventas y asientos: cambiar los asientos de una compra o numerar las mesas (reenvía el correo con el mismo QR) */}
-          {puedoVer('evento_ventas_asientos') && (
+          {(puedoVer('evento_ventas_asientos') || puedoVer('evento_sillas')) && (
             <IonButtons slot="end">
-              <IonButton aria-label="Ventas y asientos" onClick={() => navigate(`/venta/${codigoEvento}/ventas-asientos`)}>
-                <IonIcon icon={swapHorizontalOutline} slot="icon-only" />
-              </IonButton>
+              {/* Agregar o quitar sillas y mesas (usuarios elegidos, con el evento asignado) */}
+              {puedoVer('evento_sillas') && (
+                <IonButton aria-label="Agregar o quitar sillas" onClick={() => navigate(`/venta/${codigoEvento}/sillas`)}>
+                  <IonIcon icon={addCircleOutline} slot="icon-only" />
+                </IonButton>
+              )}
+              {puedoVer('evento_ventas_asientos') && (
+                <IonButton aria-label="Ventas y asientos" onClick={() => navigate(`/venta/${codigoEvento}/ventas-asientos`)}>
+                  <IonIcon icon={swapHorizontalOutline} slot="icon-only" />
+                </IonButton>
+              )}
             </IonButtons>
           )}
         </IonToolbar>

@@ -121,15 +121,15 @@ const ResumenRevision: React.FC<{ r: Revision }> = ({ r }) => {
   );
 };
 
-const SelectorTipoFactor: React.FC<{ diseno: Diseno; onTipo: (t: Diseno['tipo']) => void; onFactor: (f: number) => void }> = ({ diseno, onTipo, onFactor }) => (
+const SelectorTipoFactor: React.FC<{ diseno: Diseno; onTipo: (t: Diseno['tipo']) => void; onFactor: (f: number) => void; bloqueado?: boolean }> = ({ diseno, onTipo, onFactor, bloqueado = false }) => (
   <>
     <div className="pn-campo">
-      <IonSelect label="Tipo" labelPlacement="floating" fill="outline" value={diseno.tipo} interface="action-sheet" onIonChange={(e) => onTipo(String(e.detail.value) as Diseno['tipo'])}>
+      <IonSelect label="Tipo" labelPlacement="floating" fill="outline" value={diseno.tipo} interface="action-sheet" disabled={bloqueado} onIonChange={(e) => onTipo(String(e.detail.value) as Diseno['tipo'])}>
         {TIPOS.map((t) => <IonSelectOption key={t.valor} value={t.valor}>{t.texto}</IonSelectOption>)}
       </IonSelect>
     </div>
     <div className="pn-campo">
-      <IonSelect label="Boletos por precio" labelPlacement="floating" fill="outline" value={Number(diseno.factor) || 1} interface="action-sheet" onIonChange={(e) => onFactor(Number(e.detail.value))}>
+      <IonSelect label="Boletos por precio" labelPlacement="floating" fill="outline" value={Number(diseno.factor) || 1} interface="action-sheet" disabled={bloqueado} onIonChange={(e) => onFactor(Number(e.detail.value))}>
         {FACTORES.map((f) => <IonSelectOption key={f.valor} value={f.valor}>{f.texto}</IonSelectOption>)}
       </IonSelect>
     </div>
@@ -145,7 +145,9 @@ const SelectorTipoFactor: React.FC<{ diseno: Diseno; onTipo: (t: Diseno['tipo'])
 type Avisar = (mensaje: string, ok?: boolean) => void;
 
 /* ---------- Editar asientos de una localidad ---------- */
-export const EditarAsientos: React.FC<{ codigoEvento: string; loc: LocalidadEvento; toast: Avisar; onCerrar: () => void; onCambio: () => void }> = ({ codigoEvento, loc, toast, onCerrar, onCambio }) => {
+/* soloSillas: permiso "Agregar o quitar sillas y mesas" (evento_sillas): no se cambia el tipo ni los boletos por precio
+   (el backend tambien lo verifica) */
+export const EditarAsientos: React.FC<{ codigoEvento: string; loc: LocalidadEvento; toast: Avisar; onCerrar: () => void; onCambio: () => void; soloSillas?: boolean }> = ({ codigoEvento, loc, toast, onCerrar, onCambio, soloSillas = false }) => {
   const [diseno, setDisenoEstado] = useState<Diseno>(() => disenoInicial(loc.tipo as Diseno['tipo'], loc.diseno));
   const [revision, setRevision] = useState<Revision | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -172,9 +174,10 @@ export const EditarAsientos: React.FC<{ codigoEvento: string; loc: LocalidadEven
   return (
     <>
       <div className="pn-card">
-        <div className="pn-lista-top"><h3 className="pn-titulo" style={{ margin: 0 }}>Editar asientos · {loc.localidad}</h3><IonButton size="small" fill="clear" onClick={onCerrar}>Volver</IonButton></div>
+        <div className="pn-lista-top"><h3 className="pn-titulo" style={{ margin: 0 }}>{soloSillas ? 'Agregar o quitar sillas' : 'Editar asientos'} · {loc.localidad}</h3><IonButton size="small" fill="clear" onClick={onCerrar}>Volver</IonButton></div>
         <p className="pn-sub" style={{ marginTop: 4 }}>Los asientos vendidos, reservados o impresos nunca se borran. Siempre verás el resumen antes de aplicar.</p>
-        <SelectorTipoFactor diseno={diseno} onTipo={(t) => setDiseno(() => disenoInicial(t, loc.diseno))} onFactor={(f) => setDiseno((d) => ({ ...d, factor: f }))} />
+        <SelectorTipoFactor diseno={diseno} bloqueado={soloSillas} onTipo={(t) => setDiseno(() => disenoInicial(t, loc.diseno))} onFactor={(f) => setDiseno((d) => ({ ...d, factor: f }))} />
+        {soloSillas && <p className="pn-sub" style={{ marginTop: 8 }}>Puedes agregar o quitar sillas, mesas o filas libres. El tipo y los boletos por precio los cambia un administrador.</p>}
         {diseno.tipo !== loc.tipo && <p className="pn-sub" style={{ marginTop: 8, color: '#7a5200' }}>Cambio de tipo: los {loc.ocupados} vendidos o reservados se reubican en los primeros asientos.</p>}
       </div>
       <div className="pn-card">
